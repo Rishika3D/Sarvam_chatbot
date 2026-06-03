@@ -1,0 +1,407 @@
+/* ── Sarvam Chatbot Widget — Production CSS ────────────────────────────────── */
+
+/* Scoped reset — only affects elements inside our wrapper */
+#sarvam-chat-wrapper,
+#sarvam-chat-wrapper *,
+#sarvam-chat-wrapper *::before,
+#sarvam-chat-wrapper *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
+               'Helvetica Neue', Arial, sans-serif;
+  line-height: normal;
+  text-align: left;
+  direction: ltr;
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   FLOATING TRIGGER BUTTON
+═══════════════════════════════════════════════════════════════════════════ */
+#sarvam-chat-btn {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #0d5960, #0a4a50);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 24px rgba(13, 89, 96, 0.5),
+              0 1px 4px rgba(0, 0, 0, 0.15);
+  z-index: 10000;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  outline: none;
+}
+#sarvam-chat-btn:hover {
+  transform: scale(1.1);
+  box-shadow: 0 8px 32px rgba(13, 89, 96, 0.6),
+              0 2px 6px rgba(0, 0, 0, 0.15);
+}
+#sarvam-chat-btn:focus-visible {
+  outline: 3px solid #5bbfc6;
+  outline-offset: 3px;
+}
+#sarvam-chat-btn svg { width: 26px; height: 26px; flex-shrink: 0; }
+
+/* Notification dot */
+#sarvam-chat-btn .sarvam-notif {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 13px;
+  height: 13px;
+  background: #f43f5e;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  animation: sarvam-pulse 1.8s ease-in-out infinite;
+}
+@keyframes sarvam-pulse {
+  0%, 100% { transform: scale(1);   opacity: 1;   }
+  50%       { transform: scale(1.4); opacity: 0.6; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CHAT WINDOW
+═══════════════════════════════════════════════════════════════════════════ */
+#sarvam-chat-window {
+  position: fixed;
+  bottom: 100px;
+  right: 28px;
+  width: 380px;
+  height: 560px;
+  max-height: calc(100vh - 120px);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 16px 56px rgba(0, 0, 0, 0.16),
+              0 4px 16px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 9999;
+  transform: scale(0.92) translateY(16px);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: bottom right;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1),
+              opacity 0.2s ease;
+}
+#sarvam-chat-window.sarvam-open {
+  transform: scale(1) translateY(0);
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+#sarvam-chat-header {
+  background: linear-gradient(135deg, #0d5960, #0a4a50);
+  color: #fff;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.sarvam-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.sarvam-avatar svg { width: 22px; height: 22px; }
+
+.sarvam-header-info {
+  flex: 1;
+  min-width: 0;
+}
+.sarvam-header-info h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sarvam-header-info p {
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.82);
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.sarvam-status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #4ade80;
+  border-radius: 50%;
+  flex-shrink: 0;
+  animation: sarvam-blink 3s ease-in-out infinite;
+}
+@keyframes sarvam-blink {
+  0%, 90%, 100% { opacity: 1; }
+  95%           { opacity: 0.3; }
+}
+
+#sarvam-close-btn {
+  background: rgba(255, 255, 255, 0.12);
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s;
+  outline: none;
+}
+#sarvam-close-btn:hover         { background: rgba(255, 255, 255, 0.25); }
+#sarvam-close-btn:focus-visible { outline: 2px solid rgba(255,255,255,0.7); }
+
+/* ── Messages area ───────────────────────────────────────────────────────── */
+#sarvam-messages {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 18px 14px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  background: #f0f9fa;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #7ecfd5 transparent;
+}
+#sarvam-messages::-webkit-scrollbar       { width: 4px; }
+#sarvam-messages::-webkit-scrollbar-thumb { background: #7ecfd5; border-radius: 4px; }
+
+/* ── Message rows ────────────────────────────────────────────────────────── */
+.sarvam-msg {
+  display: flex;
+  flex-direction: column;
+  max-width: 78%;
+  animation: sarvam-fadeup 0.22s ease both;
+  margin-bottom: 4px;
+}
+@keyframes sarvam-fadeup {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+.sarvam-msg.sarvam-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+.sarvam-msg.sarvam-bot {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+/* ── Bubbles ─────────────────────────────────────────────────────────────── */
+.sarvam-bubble {
+  padding: 12px 16px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #1f2937;
+  text-align: left;
+  word-break: break-word;
+  overflow-wrap: break-word;
+  white-space: pre-line;
+  line-height: 1.6;
+}
+
+.sarvam-user .sarvam-bubble {
+  background: linear-gradient(135deg, #0d5960, #0a4a50);
+  color: #fff;
+  border-radius: 18px 18px 4px 18px;
+  box-shadow: 0 2px 8px rgba(13, 89, 96, 0.3);
+}
+
+.sarvam-bot .sarvam-bubble {
+  background: #fff;
+  color: #1f2937;
+  border-radius: 18px 18px 18px 4px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.08);
+  border: 1px solid #c8edf0;
+}
+
+/* Timestamp */
+.sarvam-time {
+  font-size: 11px;
+  color: #9ca3af;
+  margin-top: 5px;
+  margin-bottom: 2px;
+  padding: 0 2px;
+  text-align: left;
+}
+
+/* ── Typing indicator ────────────────────────────────────────────────────── */
+.sarvam-typing .sarvam-bubble {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 12px 16px;
+  min-width: 60px;
+}
+.sarvam-typing .sarvam-bubble span {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #5bbfc6;
+  border-radius: 50%;
+  animation: sarvam-bounce 1.3s ease-in-out infinite;
+}
+.sarvam-typing .sarvam-bubble span:nth-child(2) { animation-delay: 0.18s; }
+.sarvam-typing .sarvam-bubble span:nth-child(3) { animation-delay: 0.36s; }
+@keyframes sarvam-bounce {
+  0%, 80%, 100% { transform: translateY(0);    }
+  40%           { transform: translateY(-7px); }
+}
+
+/* ── Quick-reply chips ───────────────────────────────────────────────────── */
+#sarvam-quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 12px 10px;
+  background: #f0f9fa;
+  flex-shrink: 0;
+}
+.sarvam-chip {
+  background: #e0f4f5;
+  color: #0a4a50;
+  border: 1.5px solid #7ecfd5;
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s, border-color 0.15s;
+  outline: none;
+}
+.sarvam-chip:hover         { background: #c8edf0; border-color: #5bbfc6; }
+.sarvam-chip:focus-visible { outline: 2px solid #0d5960; }
+
+/* ── Input area ──────────────────────────────────────────────────────────── */
+#sarvam-input-area {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-top: 1px solid #c8edf0;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+#sarvam-input {
+  flex: 1;
+  min-width: 0;
+  border: 1.5px solid #b3dde0;
+  border-radius: 24px;
+  padding: 10px 16px;
+  font-size: 14px;
+  font-family: inherit;
+  color: #1f2937;
+  background: #f5fbfc;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+  text-align: left;
+}
+#sarvam-input::placeholder { color: #7ab5ba; }
+#sarvam-input:focus {
+  border-color: #0d5960;
+  background: #fff;
+}
+#sarvam-input:disabled { opacity: 0.55; cursor: not-allowed; }
+
+#sarvam-send-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #0d5960, #0a4a50);
+  border: none;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(13, 89, 96, 0.35);
+  transition: transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  outline: none;
+}
+#sarvam-send-btn:hover:not(:disabled) {
+  transform: scale(1.1);
+  box-shadow: 0 4px 16px rgba(13, 89, 96, 0.45);
+}
+#sarvam-send-btn:focus-visible { outline: 3px solid #5bbfc6; }
+#sarvam-send-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+#sarvam-send-btn svg { width: 17px; height: 17px; }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — TABLET  (≤ 768px)
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 768px) {
+  #sarvam-chat-window {
+    width: calc(100vw - 32px);
+    right: 16px;
+    bottom: 92px;
+    height: 68vh;
+    max-height: calc(100vh - 108px);
+    border-radius: 16px;
+  }
+  .sarvam-msg { max-width: 84%; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   RESPONSIVE — MOBILE  (≤ 480px)
+═══════════════════════════════════════════════════════════════════════════ */
+@media (max-width: 480px) {
+  #sarvam-chat-btn { bottom: 16px; right: 16px; }
+
+  #sarvam-chat-window {
+    width: 100vw;
+    right: 0;
+    bottom: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border-top-left-radius: 20px;
+    border-top-right-radius: 20px;
+  }
+
+  #sarvam-chat-window.sarvam-open    { transform: translateY(0); }
+  #sarvam-chat-window:not(.sarvam-open) { transform: translateY(40px); }
+
+  .sarvam-msg    { max-width: 88%; }
+  .sarvam-bubble { font-size: 15px; }
+  #sarvam-input  { font-size: 16px; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   REDUCED MOTION
+═══════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  #sarvam-chat-window,
+  #sarvam-chat-btn,
+  .sarvam-msg,
+  .sarvam-typing .sarvam-bubble span {
+    animation: none !important;
+    transition: opacity 0.1s !important;
+  }
+}
